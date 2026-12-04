@@ -179,11 +179,19 @@ def ligar(endpoint: str, chave: str, site_json: Path | None = None) -> str:
 
 
 # ---------- rodada ----------
+def _email_valido(texto: str) -> bool:
+    """Confere o formato básico (um @, texto dos dois lados, domínio com ponto, sem espaço)."""
+    nome, _, dominio = texto.partition("@")
+    return bool(nome) and "." in dominio.strip(".") and " " not in texto and "@" not in dominio
+
+
 def rodar(simular: bool = False, teste: str | None = None, enviar=None, inscritos: list[dict] | None = None) -> str:
     cfg = ler_config()
     if not cfg.get("endpoint") or not cfg.get("chave"):
         return "newsletter: ainda não configurada (ver apps-script/LEIA.md)"
-    dados = json.loads(VAGAS.read_text(encoding="utf-8"))
+    if teste is not None and not _email_valido(teste):
+        return f"newsletter: --teste precisa de um e-mail válido (veio '{teste}')"
+    dados =json.loads(VAGAS.read_text(encoding="utf-8"))
     indic = json.loads(INDIC.read_text(encoding="utf-8"))
     rotulos = dados.get("plataformas", {})
     abertas = [v for v in dados["vagas"] if not v.get("dup")]

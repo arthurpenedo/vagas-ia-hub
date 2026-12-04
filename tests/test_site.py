@@ -93,3 +93,14 @@ def test_ligar_valida_e_grava(tmp_path, monkeypatch):
     assert "ligada" in newsletter.ligar(url, "k" * 64, site_json)
     assert json.loads(site_json.read_text())["endpoint"] == url
     assert json.loads((tmp_path / "cfg.json").read_text())["chave"] == "k" * 64
+
+
+def test_rodar_teste_recusa_email_invalido_sem_enviar(tmp_path, monkeypatch):
+    monkeypatch.setattr(newsletter, "CONFIG", tmp_path / "cfg.json")
+    cfg = {"endpoint": "https://script.google.com/macros/s/x/exec", "chave": "k"}
+    (tmp_path / "cfg.json").write_text(json.dumps(cfg))
+    enviadas = []
+    for ruim in ("", "sem-arroba", "a@b", "@ex.com", "a b@ex.com", "a@@ex.com"):
+        assert "e-mail válido" in newsletter.rodar(teste=ruim, enviar=enviadas.append)
+    assert enviadas == []
+    assert newsletter._email_valido("eu@ex.com.br")
