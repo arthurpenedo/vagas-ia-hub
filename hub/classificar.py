@@ -34,7 +34,7 @@ def _pontos(texto: str, chaves: list[str]) -> int:
 
 def area_da_vaga(titulo: str, corpo: str = "") -> str:
     """O título pesa 5x o resto. Um empate fica com a área listada antes."""
-    t, c = titulo.lower(), corpo.lower()
+    t, c = (titulo or "").lower(), (corpo or "").lower()  # vaga sem título/descrição (None) cai em OUTRAS
     melhor, pontos = OUTRAS, 0
     for area, chaves in AREAS:
         n = 5 * _pontos(t, chaves) + _pontos(c, chaves)

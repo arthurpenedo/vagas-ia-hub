@@ -70,6 +70,8 @@ def _jsonld_rsc(pagina: str) -> list[dict]:
 
 
 def job_posting(pagina: str) -> dict | None:
+    if not isinstance(pagina, str):  # download que falhou devolve None: não há vaga na página
+        return None
     for d in _jsonld_scripts(pagina) + _jsonld_rsc(pagina):
         if isinstance(d, dict) and d.get("@type") == "JobPosting":
             return d
