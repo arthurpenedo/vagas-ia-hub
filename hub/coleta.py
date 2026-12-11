@@ -35,6 +35,8 @@ def baixar(url: str, tentativas: int = 2) -> str:
 
 
 def urls_do_sitemap(xml: str, padrao: str) -> list[str]:
+    if not isinstance(xml, str):
+        return []
     return sorted({u for u in re.findall(r"<loc>([^<]+)</loc>", xml) if re.search(padrao, u)})
 
 
