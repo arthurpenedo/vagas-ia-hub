@@ -181,6 +181,8 @@ def ligar(endpoint: str, chave: str, site_json: Path | None = None) -> str:
 # ---------- rodada ----------
 def _email_valido(texto: str) -> bool:
     """Confere o formato básico (um @, texto dos dois lados, domínio com ponto, sem espaço)."""
+    if not isinstance(texto, str):
+        return False
     nome, _, dominio = texto.partition("@")
     return bool(nome) and "." in dominio.strip(".") and " " not in texto and "@" not in dominio
 
