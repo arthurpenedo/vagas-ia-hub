@@ -6,6 +6,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from . import __version__
 from .classificar import abre_brasil, area_da_vaga, paises_da_vaga
 from .coleta import PLATAFORMAS, coletar, hoje
 from .paginas import slug
@@ -60,6 +61,7 @@ def salvar(vagas: dict[str, dict]) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="hub")
+    ap.add_argument("--version", action="version", version=f"hub {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("coletar", help="busca vagas novas e retira as encerradas")
     c.add_argument("--max", type=int, default=400, help="máximo de vagas novas por plataforma")
