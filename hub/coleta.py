@@ -196,7 +196,7 @@ def coletar(atuais: dict[str, dict], plataformas=PLATAFORMAS, baixar=baixar, pau
     for p in plataformas:
         try:
             urls = p.urls(baixar)
-        except Exception as e:  # plataforma fora do ar: mantém o que já temos
+        except Exception as e:  # noqa: BLE001 - plataforma fora do ar (rede ou parser): mantém o que já temos
             log(f"[{p.nome}] listagem falhou: {e}")
             resumo["erros"] += 1
             continue
@@ -211,7 +211,7 @@ def coletar(atuais: dict[str, dict], plataformas=PLATAFORMAS, baixar=baixar, pau
             for _, vid in fora[:reconferir]:
                 try:
                     v = _baixar_vaga(p, vagas[vid]["url"], vid, baixar, pausa)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - uma vaga ruim não pode derrubar a coleta diária
                     if "404" in str(e) or "410" in str(e):
                         remover(vid)
                     else:
@@ -226,7 +226,7 @@ def coletar(atuais: dict[str, dict], plataformas=PLATAFORMAS, baixar=baixar, pau
         for vid, u in novas:
             try:
                 v = _baixar_vaga(p, u, vid, baixar, pausa)
-            except Exception:
+            except Exception:  # noqa: BLE001 - uma vaga ruim não pode derrubar a coleta diária
                 resumo["erros"] += 1
                 continue
             if not v:
