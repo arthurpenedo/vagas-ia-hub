@@ -57,9 +57,20 @@ def _chave(texto: str) -> str:
     return hashlib.sha1(texto.encode("utf-8")).hexdigest()[:16]
 
 
+def _ler_cache() -> dict[str, str]:
+    """Lê o cache de traduções; arquivo corrompido ou com formato errado vira cache vazio (é só um acelerador)."""
+    if not CACHE.exists():
+        return {}
+    try:
+        cache = json.loads(CACHE.read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError):
+        return {}
+    return cache if isinstance(cache, dict) else {}
+
+
 class Tradutor:
     def __init__(self):
-        self.cache: dict[str, str] = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
+        self.cache: dict[str, str] = _ler_cache()
         self._motor = None
         self.novas = 0
 

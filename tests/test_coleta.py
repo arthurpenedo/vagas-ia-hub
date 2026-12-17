@@ -136,3 +136,14 @@ def test_cli_coletar_recusa_max_ou_pausa_negativos(capsys):
             main(["coletar", *opcao])
         assert saida.value.code == 2
         assert "não podem ser negativos" in capsys.readouterr().err
+
+
+def test_tradutor_ignora_cache_corrompido(tmp_path, monkeypatch):
+    import hub.traduzir as tr
+    arq = tmp_path / "t.json"
+    arq.write_text("{ quebrado", encoding="utf-8")
+    monkeypatch.setattr(tr, "CACHE", arq)
+    monkeypatch.setattr(tr, "MODELO", tmp_path / "sem-modelo")
+    assert tr.Tradutor().cache == {}
+    arq.write_text("[1, 2]", encoding="utf-8")
+    assert tr.Tradutor().cache == {}
