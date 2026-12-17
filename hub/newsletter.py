@@ -40,7 +40,8 @@ def salvar_estado(estado: dict) -> None:
 
 
 def ler_config() -> dict:
-    return json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {}
+    # utf-8-sig: o Bloco de Notas do Windows grava BOM ao salvar o config.json à mão
+    return json.loads(CONFIG.read_text(encoding="utf-8-sig")) if CONFIG.exists() else {}
 
 
 def buscar_inscritos(cfg: dict) -> list[dict]:

@@ -104,3 +104,10 @@ def test_rodar_teste_recusa_email_invalido_sem_enviar(tmp_path, monkeypatch):
         assert "e-mail válido" in newsletter.rodar(teste=ruim, enviar=enviadas.append)
     assert enviadas == []
     assert newsletter._email_valido("eu@ex.com.br")
+
+
+def test_ler_config_aceita_arquivo_com_bom(tmp_path, monkeypatch):
+    arq = tmp_path / "config.json"
+    arq.write_text("﻿" + json.dumps({"endpoint": "x", "chave": "y"}), encoding="utf-8")
+    monkeypatch.setattr(newsletter, "CONFIG", arq)
+    assert newsletter.ler_config() == {"endpoint": "x", "chave": "y"}
