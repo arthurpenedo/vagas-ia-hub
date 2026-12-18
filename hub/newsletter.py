@@ -31,7 +31,16 @@ MAX_VAGAS = 12
 
 # ---------- dados ----------
 def ler_estado() -> dict:
-    return json.loads(ESTADO.read_text(encoding="utf-8")) if ESTADO.exists() else {}
+    """Estado do último envio. Arquivo corrompido levanta ValueError/TypeError: zerar reenviaria a newsletter inteira."""
+    if not ESTADO.exists():
+        return {}
+    try:
+        estado = json.loads(ESTADO.read_text(encoding="utf-8-sig"))
+    except ValueError as erro:
+        raise ValueError(f"{ESTADO.name} não é um JSON válido ({erro}); conserte ou apague à mão") from erro
+    if not isinstance(estado, dict):
+        raise TypeError(f"{ESTADO.name} deveria ser um objeto JSON; conserte ou apague à mão")
+    return estado
 
 
 def salvar_estado(estado: dict) -> None:
@@ -198,7 +207,10 @@ def rodar(simular: bool = False, teste: str | None = None, enviar=None, inscrito
     indic = json.loads(INDIC.read_text(encoding="utf-8"))
     rotulos = dados.get("plataformas", {})
     abertas = [v for v in dados["vagas"] if not v.get("dup")]
-    estado = ler_estado()
+    try:
+        estado = ler_estado()
+    except (ValueError, TypeError) as erro:
+        return f"newsletter: {erro}"
     hoje = date.today().isoformat()
 
     if not teste and estado.get("ultimoEnvio") == hoje:
